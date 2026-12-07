@@ -16,17 +16,28 @@ public class SpringAiAgentApplication {
     }
 
     @Bean
-    ApplicationRunner reviewTalks(Talks talks, Agent<String, Review> trackFitReviewer) {
+    ApplicationRunner reviewOneTalk(Talks talks, Agent<Talk, Panel> committee) {
         return args -> {
-            for (Talk talk : talks.all().subList(0, 5)) {
-                Review review = trackFitReviewer.result(talk.toPrompt()).output();
+            int index = args.containsOption("talk") ? Integer.parseInt(args.getOptionValues("talk").getFirst()) : 0;
+            Talk talk = talks.get(index);
 
-                System.out.println(review.score() + "/5  " + talk.title() + " [" + talk.track() + "]");
-                System.out.println("  + " + review.strength());
-                System.out.println("  - " + review.concern());
-                System.out.println();
-            }
+            long start = System.currentTimeMillis();
+            Panel panel = committee.result(talk).output();
+            long seconds = (System.currentTimeMillis() - start) / 1000;
+
+            System.out.println("Talk: " + talk.title() + " [" + talk.track() + "]");
+            System.out.println();
+            print("Track fit", panel.trackFit());
+            print("Audience", panel.audience());
+            print("Title", panel.title());
+            System.out.println("Average: %.1f/5 (the panel took %ds)".formatted(panel.averageScore(), seconds));
         };
     }
 
+    private static void print(String reviewer, Review review) {
+        System.out.println(reviewer + ": " + review.score() + "/5");
+        System.out.println("  + " + review.strength());
+        System.out.println("  - " + review.concern());
+        System.out.println();
+    }
 }
