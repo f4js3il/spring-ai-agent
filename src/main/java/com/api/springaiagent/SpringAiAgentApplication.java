@@ -16,21 +16,20 @@ public class SpringAiAgentApplication {
     }
 
     @Bean
-    ApplicationRunner reviewOneTalk(Talks talks, Agent<Talk, Panel> committee) {
+    ApplicationRunner reviewOneTalk(Talks talks, Agent<Talk, Decision> committee) {
         return args -> {
             int index = args.containsOption("talk") ? Integer.parseInt(args.getOptionValues("talk").getFirst()) : 0;
             Talk talk = talks.get(index);
 
-            long start = System.currentTimeMillis();
-            Panel panel = committee.result(talk).output();
-            long seconds = (System.currentTimeMillis() - start) / 1000;
+            Decision decision = committee.result(talk).output();
 
             System.out.println("Talk: " + talk.title() + " [" + talk.track() + "]");
             System.out.println();
-            print("Track fit", panel.trackFit());
-            print("Audience", panel.audience());
-            print("Title", panel.title());
-            System.out.println("Average: %.1f/5 (the panel took %ds)".formatted(panel.averageScore(), seconds));
+            print("Track fit", decision.panel().trackFit());
+            print("Audience", decision.panel().audience());
+            print("Title", decision.panel().title());
+            System.out.println("Average: %.1f/5".formatted(decision.panel().averageScore()));
+            System.out.println("Chair:   " + decision.verdict());
         };
     }
 
